@@ -17,7 +17,15 @@ type Configuration struct {
 		UseViewOutput  bool   `json:"UseViewOutput"`
 		StatsEnabled   bool   `json:"StatsEnabled"`
 	}
-	Database struct {
+	MySqlDB struct {
+		Name      string `json:"Name"`
+		Host      string `json:"Host"`
+		Port      int    `json:"Port"`
+		UserName  string `json:"UserName"`
+		Password  string `json:"Password"`
+		DBEnabled bool   `json:"DBEnabled"`
+	}
+	Neo4jDB struct {
 		Name      string `json:"Name"`
 		Host      string `json:"Host"`
 		Port      int    `json:"Port"`

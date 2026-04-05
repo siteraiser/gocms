@@ -3,7 +3,7 @@ package samplemodels
 import "gocms/app"
 
 func UpdatePage(content string) {
-	result, err := app.Db.Exec(
+	result, err := app.MyDb.Exec(
 		"REPLACE INTO pages (id,link,content) VALUES(?,?,?)",
 		1,
 		"cms-page",

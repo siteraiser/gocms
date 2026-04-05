@@ -22,6 +22,7 @@ import (
 	"compress/gzip"
 
 	"github.com/google/uuid"
+	"github.com/neo4j/neo4j-go-driver/v5/neo4j"
 )
 
 type key string
@@ -37,7 +38,8 @@ type Routing struct {
 
 var Router Routing
 var Config sys.Configuration
-var Db *sql.DB
+var MyDb *sql.DB
+var NeoDb neo4j.DriverWithContext
 
 func NewApp(h http.Handler) {
 	Router = Routing{
@@ -52,13 +54,22 @@ func NewApp(h http.Handler) {
 		sys.Stats.ReqRef = Requests
 	}
 	//Start Db
-	if Config.Database.UserName != "" {
-		Db = db.InitDB(db.DbConfig{
-			UserName: Config.Database.UserName,
-			Password: Config.Database.Password,
-			Host:     Config.Database.Host,
-			Port:     Config.Database.Port,
-			DbName:   Config.Database.Name,
+	if Config.MySqlDB.UserName != "" {
+		MyDb = db.InitDB(db.MySqlDB{
+			UserName: Config.MySqlDB.UserName,
+			Password: Config.MySqlDB.Password,
+			Host:     Config.MySqlDB.Host,
+			Port:     Config.MySqlDB.Port,
+			DbName:   Config.MySqlDB.Name,
+		})
+	}
+	if Config.Neo4jDB.UserName != "" {
+		NeoDb = db.InitNeo(db.NeoConfig{
+			UserName: Config.Neo4jDB.UserName,
+			Password: Config.Neo4jDB.Password,
+			Host:     Config.Neo4jDB.Host,
+			Port:     Config.Neo4jDB.Port,
+			DbName:   Config.Neo4jDB.Name,
 		})
 	}
 

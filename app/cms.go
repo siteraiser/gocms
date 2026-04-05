@@ -15,6 +15,7 @@ import (
 	"net/url"
 
 	_ "github.com/go-sql-driver/mysql"
+	"github.com/neo4j/neo4j-go-driver/v5/neo4j"
 )
 
 func GetPage(w http.ResponseWriter, r *http.Request) error {
@@ -41,7 +42,8 @@ Uses some app.functions to actually get the values.
 
 func Cms(r *http.Request) cms {
 	return cms{
-		Db:     db.Db, //sqlite 2?
+		MyDb:   db.MyDb,
+		NeoDb:  &db.NeoDb,
 		Header: Header{R: r},
 		URL:    URL{R: r},
 		Any: URLAnyValue{
@@ -56,7 +58,8 @@ func Cms(r *http.Request) cms {
 }
 
 type cms struct {
-	Db     *sql.DB
+	MyDb   *sql.DB
+	NeoDb  *neo4j.DriverWithContext
 	Header Header
 	URL    URL
 	Any    URLAnyValue

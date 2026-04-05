@@ -9,4 +9,13 @@ require (
 	github.com/google/uuid v1.6.0
 )
 
-require filippo.io/edwards25519 v1.1.0 // indirect
+require (
+	github.com/andybalholm/cascadia v1.3.3 // indirect
+	golang.org/x/net v0.52.0 // indirect
+)
+
+require (
+	filippo.io/edwards25519 v1.1.0 // indirect
+	github.com/PuerkitoBio/goquery v1.12.0
+	github.com/neo4j/neo4j-go-driver/v5 v5.28.4
+)

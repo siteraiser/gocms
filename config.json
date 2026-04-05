@@ -8,12 +8,21 @@
         "UseViewOutput":true,
         "StatsEnabled":true
     },
-    "Database":{
+    "MySqlDB":{
         "Name":"gocms",
         "Host":"127.0.0.1",
         "Port":3306,
         "UserName":"root",
         "Password":"",
-        "DBEnabled":false
-    }        
+        "DBEnabled":true
+    },
+    "Neo4jDB":{
+        "Name":"neo4j", 
+        "Host":"127.0.0.1",
+        "Port":7474,
+        "UserName":"neo4j",
+        "Password":"admin",
+        "DBEnabled":true
+    } 
 }
+

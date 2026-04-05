@@ -6,7 +6,7 @@ import (
 )
 
 func LoadByLink(link string) string {
-	rows, _ := db.Db.Query("SELECT content FROM pages WHERE link = ?", strings.TrimLeft(link, "/"))
+	rows, _ := db.MyDb.Query("SELECT content FROM pages WHERE link = ?", strings.TrimLeft(link, "/"))
 	var content string
 	type page struct {
 		Content string
