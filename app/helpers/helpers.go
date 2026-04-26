@@ -16,7 +16,7 @@ type Grammar struct {
 		UpperIfPluralS(l int) string
 	}
 	LPluralS interface {
-		UpperIfPluralS(l int) string
+		LowerIfPluralS(l int) string
 	}
 }
 
