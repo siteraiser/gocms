@@ -10,6 +10,7 @@ import (
 
 	"gocms/models"
 
+	sysmodels "gocms/app/models"
 	"gocms/modules/menus"
 	"net/http"
 	"net/url"
@@ -21,9 +22,9 @@ import (
 func GetPage(w http.ResponseWriter, r *http.Request) error {
 	//Overrides normal app routes
 	cms := Cms(r)
-	//	sysmodels "gocms/app/models"
-	//	content := sysmodels.LoadByLink(cms.URL.Path())
-	content := ""
+
+	content := sysmodels.LoadByLink(cms.URL.Path())
+
 	if content != "" {
 		cms.Views.SetOut(content)
 		//	fmt.Fprintf(w, "<div><img src='/assets/media/images/pic.png'><br>test ok path:%v\n <a href='/'>home</a></div>", r.URL.Path)
