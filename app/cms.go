@@ -7,7 +7,7 @@ import (
 	"fmt"
 	db "gocms/app/database"
 	"gocms/app/helpers"
-	sysmodels "gocms/app/models"
+
 	"gocms/models"
 
 	"gocms/modules/menus"
@@ -21,7 +21,9 @@ import (
 func GetPage(w http.ResponseWriter, r *http.Request) error {
 	//Overrides normal app routes
 	cms := Cms(r)
-	content := sysmodels.LoadByLink(cms.URL.Path())
+	//	sysmodels "gocms/app/models"
+	//	content := sysmodels.LoadByLink(cms.URL.Path())
+	content := ""
 	if content != "" {
 		cms.Views.SetOut(content)
 		//	fmt.Fprintf(w, "<div><img src='/assets/media/images/pic.png'><br>test ok path:%v\n <a href='/'>home</a></div>", r.URL.Path)
@@ -50,7 +52,10 @@ func Cms(r *http.Request) cms {
 			R:    r,
 			Vals: AnyValues(r),
 		},
-		Named: URLNameValue{R: r},
+		Named: URLNameValue{
+			R:    r,
+			Vals: NamedValues(r),
+		},
 		Form:  Form{R: r},
 		Views: Views{R: r},
 		Utils: Utils{},

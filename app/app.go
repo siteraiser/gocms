@@ -149,7 +149,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if found {
-		//	Mutex.Lock()
+
+		Mutex.Lock()
 		Requests[requestid].Path = path
 		Requests[requestid].AnyValues = anyvalues
 		Requests[requestid].NamedValues = namedvalues
@@ -161,41 +162,44 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if routetype == "auto" {
 			Requests[requestid].HandlerFunc = hfn
 		}
-		//	Mutex.Unlock()
 
-		for _, req := range Requests {
-			if req.Id == requestid {
-				switch req.RouteType {
-				case "secondary":
-					req.Handler.ServeHTTP(w, r.WithContext(ctx))
-				case "auto":
-					req.HandlerFunc.ServeHTTP(w, r.WithContext(ctx))
-				}
+		req := Requests[requestid]
+		Mutex.Unlock()
 
-				if Config.Settings.UseViewOutput == true {
+		if req != nil {
 
-					if len(Requests[requestid].Headers) == 0 {
-						w.Header().Set("Content-Type", "text/html; charset=utf-8")
-					} else {
-						for _, header := range Requests[requestid].Headers {
-							w.Header().Set(header[0], header[1])
-						}
-					}
+			switch req.RouteType {
+			case "secondary":
+				req.Handler.ServeHTTP(w, r.WithContext(ctx))
+			case "auto":
+				req.HandlerFunc.ServeHTTP(w, r.WithContext(ctx))
+			}
 
-					output := &Requests[requestid].Output
-					if slices.Contains(strings.Split(r.Header.Get("accept-encoding"), ","), "gzip") && len(*output) != 0 {
-						// Set headers for gzip encoding
-						w.Header().Set("Content-Encoding", "gzip")
-						w.Header().Del("Content-Length") // Remove Content-Length as it changes after compression
-						*output = gzipper(output)
-					}
-					_, err = w.Write(*output)
-					Requests[requestid].Output = nil
-					if err != nil {
-						fmt.Println("Error writing response:", err)
+			if Config.Settings.UseViewOutput == true {
+				Mutex.Lock()
+				if len(req.Headers) == 0 {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				} else {
+					for _, header := range req.Headers {
+						w.Header().Set(header[0], header[1])
 					}
 				}
+				output := &req.Output
+				Mutex.Unlock()
+				if slices.Contains(strings.Split(r.Header.Get("accept-encoding"), ","), "gzip") && len(*output) != 0 {
+					// Set headers for gzip encoding
+					w.Header().Set("Content-Encoding", "gzip")
+					w.Header().Del("Content-Length") // Remove Content-Length as it changes after compression
+					*output = gzipper(output)
+				}
 
+				_, err = w.Write(*output)
+				Mutex.Lock()
+				req.Output = nil
+				Mutex.Unlock()
+				if err != nil {
+					fmt.Println("Error writing response:", err)
+				}
 			}
 
 		}
@@ -208,8 +212,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// Do background work without blocking the client
 		go func() {
 			//consider r lock
-			delete(Requests, requestid)
 			Mutex.Lock()
+			delete(Requests, requestid)
 			sys.Stats.TotalHits++
 			Mutex.Unlock()
 
@@ -223,8 +227,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Custom 404: Page not found"))
 	flusher.Flush()
 	go func() {
-		delete(Requests, requestid)
 		Mutex.Lock() //consider r lock
+		delete(Requests, requestid)
 		sys.Stats.TotalHits++
 		Mutex.Unlock()
 
